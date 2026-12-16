@@ -7,14 +7,14 @@ const REQUIRE_ANY = 2 // At least one permission must be granted
 // Cached authorization state of the logged user, loaded via getUserPermissions().
 // In the flat tag-based model (IAM v1.3.0+), a user holds a plain list of permission
 // records (identified by their ds_tag), inherited from their access profiles.
-let isSuperAdmin = false
+let isAdmin = false
 let grantedPermissions = []
 let loaded = false
 
 function canExecute(tags, mode = REQUIRE_ALL) {
   const utils = $sys.getService('toolcase/utils')
 
-  if (isSuperAdmin || utils.empty(tags)) return true
+  if (isAdmin || utils.empty(tags)) return true
 
   const required = tags instanceof Array ? tags : [tags]
   if (utils.empty(required)) return true
@@ -32,12 +32,12 @@ export default {
       .getService('toolcase/http')
       .get(ENDPOINTS.AUTH.LOGGED_PERMISSIONS)
       .then((response) => {
-        isSuperAdmin = response.data?.isSuperAdmin == 'Y'
+        isAdmin = response.data?.isAdmin == 'Y'
         grantedPermissions = response.data?.permissions ?? []
         loaded = true
       })
       .catch((error) => {
-        isSuperAdmin = false
+        isAdmin = false
         grantedPermissions = []
         loaded = true
         throw error
