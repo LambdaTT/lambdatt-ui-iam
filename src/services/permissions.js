@@ -27,21 +27,20 @@ function canExecute(tags, mode = REQUIRE_ALL) {
 export default {
   // Loads the logged user's authorization state: the superadmin flag plus the flat list of
   // permission records granted through their access profiles.
-  getUserPermissions() {
-    return $sys
-      .getService('toolcase/http')
-      .get(ENDPOINTS.AUTH.LOGGED_PERMISSIONS)
-      .then((response) => {
-        isAdmin = response.data?.isAdmin == 'Y'
-        grantedPermissions = response.data?.permissions ?? []
-        loaded = true
-      })
-      .catch((error) => {
-        isAdmin = false
-        grantedPermissions = []
-        loaded = true
-        throw error
-      })
+  async getUserPermissions() {
+    const http = $sys.getService('toolcase/http')
+
+    try {
+      const { data } = await http.get(ENDPOINTS.AUTH.LOGGED_PERMISSIONS)
+      isAdmin = Boolean(data?.isAdmin)
+      grantedPermissions = data?.permissions ?? []
+      loaded = true
+    } catch (error) {
+      isAdmin = false
+      grantedPermissions = []
+      loaded = true
+      throw error
+    }
   },
 
   isLoaded() {
